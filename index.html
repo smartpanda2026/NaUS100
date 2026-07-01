@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>Hyponatremia Protocol · D5W Rescue at End</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #f4f7fc;
+      font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 1.5rem;
+      margin: 0;
+    }
+    .protocol-card {
+      max-width: 1200px;
+      width: 100%;
+      background: white;
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      padding: 2rem 2.2rem;
+      background: linear-gradient(145deg, #ffffff 0%, #fafbfd 100%);
+    }
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: #0b2b4e;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.3px;
+    }
+    .subhead {
+      color: #4a6272;
+      font-weight: 500;
+      margin-bottom: 1.2rem;
+      font-size: 0.95rem;
+      border-left: 4px solid #0f6cbf;
+      padding-left: 1rem;
+    }
+    .strategy-selector {
+      background: white;
+      border: 2px solid #dce3ea;
+      border-radius: 1.5rem;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      align-items: stretch;
+    }
+    .strategy-option {
+      flex: 1;
+      border: 3px solid #dce3ea;
+      border-radius: 1.2rem;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-align: center;
+      background: #fafbfd;
+    }
+    .strategy-option:hover {
+      border-color: #0f6cbf;
+      background: #f0f6fe;
+    }
+    .strategy-option.selected {
+      border-color: #0b2b4e;
+      background: #e8f0fa;
+      box-shadow: 0 4px 16px rgba(11, 43, 78, 0.15);
+    }
+    .strategy-option h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.4rem;
+      color: #0b2b4e;
+    }
+    .strategy-option .target-big {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #0b2b4e;
+      margin: 0.3rem 0;
+    }
+    .strategy-option .target-label {
+      font-size: 0.8rem;
+      color: #4a6272;
+      margin-bottom: 0.4rem;
+    }
+    .strategy-option .criteria {
+      font-size: 0.78rem;
+      color: #4a6272;
+      line-height: 1.4;
+    }
+    .strategy-option.regular {
+      border-left: 5px solid #1e7b4c;
+    }
+    .strategy-option.conservative {
+      border-left: 5px solid #c92a2a;
+    }
+    .strategy-option.regular.selected {
+      border-color: #1e7b4c;
+      background: #e8f5e9;
+    }
+    .strategy-option.conservative.selected {
+      border-color: #c92a2a;
+      background: #ffebee;
+    }
+    .badge-regular {
+      background: #1e7b4c;
+      color: white;
+      padding: 0.2rem 0.8rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .badge-conservative {
+      background: #c92a2a;
+      color: white;
+      padding: 0.2rem 0.8rem;
+      border-radius: 1rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .strategy-indicator {
+      display: inline-block;
+      padding: 0.3rem 1rem;
+      border-radius: 1.5rem;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-left: 0.5rem;
+    }
+    .strategy-indicator.regular {
+      background: #e8f5e9;
+      color: #1e7b4c;
+      border: 2px solid #1e7b4c;
+    }
+    .strategy-indicator.conservative {
+      background: #ffebee;
+      color: #c62828;
+      border: 2px solid #c92a2a;
+    }
+    .bolus-tracker {
+      background: white;
+      border: 2px solid #dce3ea;
+      border-radius: 1.2rem;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .bolus-tracker-label {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #0b2b4e;
+      white-space: nowrap;
+    }
+    .bolus-option {
+      padding: 0.5rem 1.2rem;
+      border-radius: 2rem;
+      border: 2px solid #dce3ea;
+      background: white;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+    }
+    .bolus-option:hover {
+      border-color: #0f6cbf;
+      background: #f0f6fe;
+    }
+    .bolus-option.selected {
+      background: #c92a2a;
+      color: white;
+      border-color: #c92a2a;
+    }
+    .bolus-option.bolus-none.selected {
+      background: #1e7b4c;
+      border-color: #1e7b4c;
+    }
+    .bolus-summary {
+      font-size: 0.82rem;
+      color: #4a6272;
+      margin-left: auto;
+      font-weight: 500;
+    }
+    .grid-3col {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1.3rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 1000px) {
+      .grid-3col {
+        grid-template-columns: 1fr 1fr;
+      }
+      .strategy-selector {
+        flex-direction: column;
+      }
+    }
+    @media (max-width: 650px) {
+      .grid-3col {
+        grid-template-columns: 1fr;
+      }
+      .protocol-card {
+        padding: 1.2rem;
+      }
+      .strategy-selector {
+        flex-direction: column;
+      }
+      .bolus-tracker {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e9eff4;
+      border-radius: 1.3rem;
+      padding: 1.2rem 1.1rem;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+    }
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      color: #1e3b5a;
+    }
+    .risk-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .risk-btn {
+      background: #f0f4f9;
+      border: 1.5px solid #dce3ea;
+      border-radius: 2.5rem;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: #1f3a57;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: white;
+      user-select: none;
+    }
+    .risk-btn:focus-visible {
+      outline: 3px solid #0f6cbf;
+      outline-offset: 2px;
+    }
+    .risk-btn.selected {
+      background: #0f3b5c;
+      border-color: #0f3b5c;
+      color: white;
+      box-shadow: 0 4px 10px rgba(15, 59, 92, 0.25);
+    }
+    .option-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.5rem;
+    }
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: #f5f8fc;
+      padding: 0.4rem 0.8rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.82rem;
+      color: #1e3b5a;
+      border: 1.5px solid transparent;
+      user-select: none;
+    }
+    .radio-label:focus-within {
+      outline: 2px solid #0f6cbf;
+      outline-offset: 2px;
+    }
+    .radio-label input {
+      accent-color: #0b4770;
+      width: 0.9rem;
+      height: 0.9rem;
+    }
+    .radio-label:has(input:checked) {
+      background: #d4e2f5;
+      border-color: #1b5a8c;
+      font-weight: 600;
+    }
+    .input-group {
+      margin-bottom: 0.6rem;
+    }
+    .input-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: #1e3b5a;
+      margin-bottom: 0.2rem;
+    }
+    .input-group input,
+    .input-group select {
+      width: 100%;
+      padding: 0.4rem 0.55rem;
+      border: 1.5px solid #dce3ea;
+      border-radius: 0.65rem;
+      font-size: 0.85rem;
+      background: #f9fbfd;
+      transition: border-color 0.2s;
+    }
+    .input-group input:focus,
+    .input-group select:focus {
+      outline: none;
+      border-color: #0f6cbf;
+      box-shadow: 0 0 0 3px rgba(15, 108, 191, 0.1);
+    }
+    .btn-primary {
+      background: #0b2b4e;
+      color: white;
+      border: none;
+      padding: 0.7rem 1.4rem;
+      border-radius: 3rem;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      width: 100%;
+      margin-top: 0.3rem;
+      letter-spacing: 0.3px;
+    }
+    .btn-primary:hover {
+      background: #123c64;
+    }
+    .btn-primary:focus-visible {
+      outline: 3px solid #0f6cbf;
+      outline-offset: 2px;
+    }
+    .output-box {
+      background: #f0f6fe;
+      border-radius: 1.3rem;
+      padding: 1.3rem;
+      margin-top: 1.5rem;
+      border: 1px solid #ccdded;
+    }
+    .alert-high {
+      background: #fee9e6;
+      border-left: 5px solid #c92a2a;
+      padding: 0.8rem 1rem;
+      border-radius: 0.9rem;
+      margin-bottom: 0.9rem;
+      font-weight: 500;
+      font-size: 0.88rem;
+    }
+    .alert-warning {
+      background: #fff6e5;
+      border-left: 5px solid #e67700;
+      padding: 0.8rem 1rem;
+      border-radius: 0.9rem;
+      margin-bottom: 0.9rem;
+      font-weight: 500;
+      font-size: 0.88rem;
+    }
+    .alert-info {
+      background: #e6f7ec;
+      border-left: 5px solid #1e7b4c;
+      padding: 0.8rem 1rem;
+      border-radius: 0.9rem;
+      margin-bottom: 0.9rem;
+      font-weight: 500;
+      font-size: 0.88rem;
+    }
+    .protocol-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .step {
+      background: white;
+      border-radius: 0.9rem;
+      padding: 0.8rem 1rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      border: 1px solid #e2eaf2;
+    }
+    .step-title {
+      font-weight: 700;
+      color: #0a3147;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      flex-wrap: wrap;
+    }
+    .dose-badge {
+      background: #0b2b4e;
+      color: white;
+      border-radius: 2rem;
+      padding: 0.18rem 0.7rem;
+      font-weight: 600;
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .dose-badge.emergency {
+      background: #c92a2a;
+      animation: pulse 2s infinite;
+    }
+    .dose-badge.rescue {
+      background: #6a1b9a;
+    }
+    .dose-badge.bolus-count {
+      background: #e67700;
+    }
+    @keyframes pulse {
+      0%,
+      100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.8;
+      }
+    }
+    hr {
+      border: 0.5px solid #dce5ef;
+      margin: 0.8rem 0;
+    }
+    .na-goal {
+      font-family: 'Fira Code', 'Courier New', monospace;
+      background: #e6f0f9;
+      display: inline-block;
+      padding: 0.1rem 0.55rem;
+      border-radius: 1rem;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .calculated-value {
+      background: #e8f5e9;
+      border: 1px solid #81c784;
+      border-radius: 0.65rem;
+      padding: 0.4rem 0.65rem;
+      margin-top: 0.35rem;
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-size: 0.8rem;
+      color: #1b5e20;
+    }
+    .calculated-value.warning-calc {
+      background: #fff3e0;
+      border-color: #ef6c00;
+      color: #e65100;
+    }
+    .calculated-value.rescue-calc {
+      background: #f3e5f5;
+      border-color: #6a1b9a;
+      color: #4a148c;
+    }
+    .calculated-value.bolus-calc {
+      background: #fff8e1;
+      border-color: #e67700;
+      color: #e65100;
+    }
+    .consistency-note {
+      background: #e8f5e9;
+      border: 1px solid #81c784;
+      border-radius: 0.65rem;
+      padding: 0.5rem 0.8rem;
+      font-size: 0.8rem;
+      color: #1b5e20;
+      margin-top: 0.3rem;
+    }
+    .special-pop {
+      background: #fff3e0;
+      border-left: 4px solid #ef6c00;
+      padding: 0.5rem 0.8rem;
+      border-radius: 0.65rem;
+      margin-top: 0.35rem;
+      font-size: 0.8rem;
+    }
+    .serial-table-container {
+      max-height: 550px;
+      overflow-y: auto;
+      margin-top: 0.8rem;
+      border-radius: 0.9rem;
+      border: 1px solid #dce5ef;
+    }
+    .serial-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.74rem;
+      background: white;
+    }
+    .serial-table th {
+      background: #0b2b4e;
+      color: white;
+      padding: 0.5rem 0.35rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      font-weight: 600;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .serial-table td {
+      padding: 0.4rem 0.35rem;
+      text-align: center;
+      border-bottom: 1px solid #e9eff4;
+    }
+    .serial-table tr:hover {
+      background: #f5f8fc;
+    }
+    .serial-table .row-danger {
+      background: #fff5f5;
+    }
+    .serial-table .row-warning {
+      background: #fffbf0;
+    }
+    .serial-table .row-ok {
+      background: #f0faf3;
+    }
+    .serial-table .row-rescue {
+      background: #fce4ec;
+    }
+    .serial-table .row-d5w {
+      background: #f3e5f5;
+    }
+    .serial-table .row-bolus-done {
+      background: #fff8e1;
+    }
+    .action-cell {
+      font-weight: 600;
+      font-size: 0.72rem;
+      text-align: left;
+      max-width: 300px;
+    }
+    .actual-na-input {
+      width: 62px;
+      padding: 0.2rem;
+      border: 1.5px solid #dce3ea;
+      border-radius: 0.4rem;
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #fffef5;
+    }
+    .actual-na-input:focus {
+      outline: none;
+      border-color: #0f6cbf;
+      box-shadow: 0 0 0 2px rgba(15, 108, 191, 0.15);
+    }
+    .deviation-positive {
+      color: #c62828;
+      font-weight: 700;
+    }
+    .deviation-negative {
+      color: #e67700;
+      font-weight: 700;
+    }
+    .deviation-ok {
+      color: #1e7b4c;
+      font-weight: 700;
+    }
+    .rate-highlight {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0b2b4e;
+      background: #e6f0f9;
+      padding: 0.25rem 0.7rem;
+      border-radius: 0.5rem;
+      display: inline-block;
+    }
+    .graph-container {
+      margin-top: 1.3rem;
+      background: white;
+      border-radius: 0.9rem;
+      padding: 0.9rem;
+      border: 1px solid #dce5ef;
+    }
+    .graph-title {
+      font-weight: 700;
+      color: #0a3147;
+      margin-bottom: 0.6rem;
+      font-size: 0.9rem;
+    }
+    canvas {
+      width: 100%;
+      height: auto;
+      max-height: 380px;
+    }
+    .tab-container {
+      display: flex;
+      gap: 0.4rem;
+      margin-bottom: 0.8rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 0.4rem 1rem;
+      border-radius: 2rem;
+      border: 1.5px solid #dce3ea;
+      background: white;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: #0b2b4e;
+      color: white;
+      border-color: #0b2b4e;
+    }
+    .d5w-detail-box {
+      background: #faf5ff;
+      border: 2px solid #6a1b9a;
+      border-radius: 1rem;
+      padding: 1rem 1.2rem;
+      margin-top: 0.8rem;
+    }
+    .d5w-detail-box h3 {
+      color: #4a148c;
+      margin-bottom: 0.6rem;
+      font-size: 0.95rem;
+    }
+    .formula-step {
+      background: white;
+      border-radius: 0.5rem;
+      padding: 0.4rem 0.7rem;
+      margin: 0.3rem 0;
+      font-family: 'Fira Code', 'Courier New', monospace;
+      font-size: 0.78rem;
+      border-left: 3px solid #6a1b9a;
+    }
+    .d5w-end-box {
+      background: #fff5f5;
+      border: 3px solid #c92a2a;
+      border-radius: 1.2rem;
+      padding: 1.2rem 1.5rem;
+      margin-top: 1.5rem;
+      animation: pulse-border 2s infinite;
+    }
+    @keyframes pulse-border {
+      0%,
+      100% {
+        border-color: #c92a2a;
+        box-shadow: 0 0 0 0 rgba(201, 42, 42, 0.4);
+      }
+      50% {
+        border-color: #ff5252;
+        box-shadow: 0 0 0 8px rgba(201, 42, 42, 0);
+      }
+    }
+    .d5w-end-box h3 {
+      color: #c62828;
+      margin-bottom: 0.8rem;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .no-rescue-box {
+      background: #f0faf3;
+      border: 2px solid #81c784;
+      border-radius: 1rem;
+      padding: 1rem;
+      margin-top: 1.5rem;
+      text-align: center;
+      color: #1e7b4c;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="protocol-card" role="main" aria-label="Hyponatremia Protocol with D5W Rescue at End">
+    <h1>🧠 Hyponatremia Protocol · D5W Rescue at end of protocol</h1>
+    <div class="subhead">US 2023 Expert Panel &amp; EU 2014 · Watson TBW · Adrogue-Madias · D5W calculation updates with actual Na entries</div>
+
+    <div class="strategy-selector" id="strategySelector">
+      <div class="strategy-option regular" id="strategyRegular" onclick="app.selectStrategy('regular')">
+        <span class="badge-regular">STANDARD</span>
+        <h3>Regular Correction</h3>
+        <div class="target-big">8</div>
+        <div class="target-label">mmol/L per 24 hours</div>
+        <div class="criteria">✓ No ODS risk · Acute hyponatremia</div>
+      </div>
+      <div class="strategy-option conservative selected" id="strategyConservative" onclick="app.selectStrategy('conservative')">
+        <span class="badge-conservative">HIGH RISK</span>
+        <h3>Conservative Correction</h3>
+        <div class="target-big">4-6</div>
+        <div class="target-label">mmol/L per 24 hours</div>
+        <div class="criteria">⚠ ODS risk factors · Chronic/unknown</div>
+      </div>
+    </div>
+
+    <div class="bolus-tracker" id="bolusTracker">
+      <span class="bolus-tracker-label">⚡ Boluses of 3% (150mL) given:</span>
+      <button class="bolus-option bolus-none" id="bolusNone" onclick="app.setBolusesGiven(0)">0 · No bolus</button>
+      <button class="bolus-option" id="bolusOne" onclick="app.setBolusesGiven(1)">1 · One bolus</button>
+      <button class="bolus-option selected" id="bolusTwo" onclick="app.setBolusesGiven(2)">2 · Two boluses</button>
+      <button class="bolus-option" id="bolusThree" onclick="app.setBolusesGiven(3)">3 · Three boluses</button>
+      <span class="bolus-summary" id="bolusSummary">Total 3% given: 300 mL · Expected Na rise: +3.6 mmol/L</span>
+    </div>
+
+    <div class="tab-container" style="margin-bottom:1rem;">
+      <button class="tab-btn active" id="tabBolusMode" onclick="app.switchMode('bolus')">⚡ Bolus → Maintenance</button>
+      <button class="tab-btn" id="tabSteadyMode" onclick="app.switchMode('steady')">💧 Steady Infusion Only</button>
+    </div>
+
+    <div class="grid-3col">
+      <div class="card">
+        <h2>👤 Patient metrics</h2>
+        <div class="input-group"><label for="patientAge">Age (years)</label><input type="number" id="patientAge" min="18" max="120" value="65" step="1"></div>
+        <div class="input-group"><label for="patientSex">Sex</label><select id="patientSex"><option value="male">Male</option><option value="female" selected>Female</option></select></div>
+        <div class="input-group"><label for="patientWeight">Weight (kg)</label><input type="number" id="patientWeight" min="30" max="300" value="70" step="0.1"></div>
+        <div class="input-group"><label for="patientHeight">Height (cm)</label><input type="number" id="patientHeight" min="100" max="250" value="165" step="0.1"></div>
+        <div class="input-group"><label for="serumNa">Current serum Na⁺ (mmol/L)</label><input type="number" id="serumNa" min="95" max="134" value="108" step="1"></div>
+        <div class="input-group"><label for="serumK">Serum K⁺ (mmol/L)</label><input type="number" id="serumK" min="2.0" max="6.0" value="3.2" step="0.1"></div>
+        <div class="calculated-value" id="tbwDisplay">TBW: --.- L (Watson)</div>
+      </div>
+      <div class="card">
+        <h2>⚠️ ODS risk factors</h2>
+        <div class="risk-grid" id="odsRiskContainer"></div>
+        <p style="font-size:0.75rem;color:#4a6272;margin-top:0.6rem;"><span id="riskCount">4</span> factors</p>
+        <p style="font-size:0.8rem;margin-top:0.4rem;" id="autoStrategyNote"></p>
+      </div>
+      <div class="card">
+        <h2>🩺 Clinical situation</h2>
+        <div style="margin-bottom:0.7rem;">
+          <p style="font-weight:600;margin-bottom:0.35rem;font-size:0.84rem;">Onset timing</p>
+          <div class="option-group" id="timingGroup">
+            <label class="radio-label"><input type="radio" name="timing" value="acute"> Acute (&lt;48h)</label>
+            <label class="radio-label"><input type="radio" name="timing" value="chronic" checked> Chronic (&gt;48h)</label>
+            <label class="radio-label"><input type="radio" name="timing" value="unknown"> Unknown</label>
+          </div>
+        </div>
+        <div style="margin-bottom:0.7rem;">
+          <p style="font-weight:600;margin-bottom:0.35rem;font-size:0.84rem;">Active seizure?</p>
+          <div class="option-group" id="seizureGroup">
+            <label class="radio-label"><input type="radio" name="seizureActive" value="yes" checked> Yes – seizing</label>
+            <label class="radio-label"><input type="radio" name="seizureActive" value="no"> No</label>
+          </div>
+        </div>
+        <div style="margin-bottom:0.7rem;">
+          <p style="font-weight:600;margin-bottom:0.35rem;font-size:0.84rem;">Special population</p>
+          <div class="option-group" id="specialPopGroup">
+            <label class="radio-label"><input type="radio" name="specialPop" value="adult" checked> Adult</label>
+            <label class="radio-label"><input type="radio" name="specialPop" value="pregnant"> Pregnant</label>
+            <label class="radio-label"><input type="radio" name="specialPop" value="pediatric"> Pediatric</label>
+          </div>
+        </div>
+        <div id="steadyRateInput" style="display:none;margin-bottom:0.7rem;">
+          <div class="input-group"><label for="steadyInfusionRate">Continuous 3% rate (mL/hr)</label><input type="number" id="steadyInfusionRate" min="5" max="200" value="30" step="1"></div>
+          <p style="font-size:0.7rem;color:#4a6272;" id="steadyRateSuggestion"></p>
+        </div>
+        <button class="btn-primary" id="generateProtocolBtn">🔍 Generate protocol</button>
+      </div>
+    </div>
+
+    <div id="protocolOutput" class="output-box" aria-live="polite">
+      <p style="color:#4a6272;">👆 Select strategy, set boluses, enter data → Generate.</p>
+    </div>
+
+    <!-- D5W RESCUE SECTION AT THE VERY END -->
+    <div id="d5wRescueEndSection"></div>
+
+    <div class="graph-container" id="graphContainer" style="display:none;">
+      <div class="graph-title">📈 Na Trajectory · <span id="graphStrategyLabel"></span> · <span id="graphBolusLabel"></span></div>
+      <canvas id="naGraph" width="950" height="380"></canvas>
+      <div style="display:flex;gap:1rem;margin-top:0.4rem;font-size:0.72rem;flex-wrap:wrap;" id="graphLegend"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const ODS_RISK_FACTORS = [
+        "Serum Na ≤105 mmol/L", "Hypokalemia (<3.5 mmol/L)", "Alcoholism", "Malnutrition",
+        "Advanced liver disease", "Liver transplant recipient", "Severe hypophosphatemia",
+        "Chronic kidney disease (CKD)", "Active malignancy", "Age >65 years", "Thiazide diuretic use"
+      ];
+
+      const state = {
+        currentMode: 'bolus',
+        selectedStrategy: 'conservative',
+        bolusesGiven: 2,
+        selectedRisks: new Set(),
+        actualNaValues: {}
+      };
+
+      function getDom(id) { return document.getElementById(id); }
+
+      function getRadioValue(name) {
+        const el = document.querySelector(`input[name="${name}"]:checked`);
+        return el ? el.value : null;
+      }
+
+      function calculateWatsonTBW(sex, weight, height, age) {
+        if (sex === 'male') return Math.max(0, 2.447 - 0.09156 * age + 0.1074 * height + 0.3362 * weight);
+        else return Math.max(0, -2.097 + 0.1069 * height + 0.2466 * weight);
+      }
+
+      function getTBW() {
+        const sex = getDom('patientSex').value;
+        const weight = parseFloat(getDom('patientWeight').value) || 70;
+        const height = parseFloat(getDom('patientHeight').value) || 165;
+        const age = parseFloat(getDom('patientAge').value) || 65;
+        return calculateWatsonTBW(sex, weight, height, age);
+      }
+
+      function getSerumNa() { return parseFloat(getDom('serumNa').value) || 108; }
+
+      function getWeight() { return parseFloat(getDom('patientWeight').value) || 70; }
+
+      function naRisePerLiterInfusate(serumNa, infusateNa) {
+        const tbw = getTBW();
+        if (tbw <= 0 || isNaN(serumNa)) return 0;
+        return (infusateNa - serumNa) / (tbw + 1);
+      }
+
+      function naRisePerLiter3pct(serumNa) { return naRisePerLiterInfusate(serumNa, 513); }
+
+      function bolusEffect3pct(volumeMl, serumNa) { return naRisePerLiter3pct(serumNa) * (volumeMl / 1000); }
+
+      function infusionEffect3pct(rateMlPerHr, serumNa) { return naRisePerLiter3pct(serumNa) * (rateMlPerHr / 1000); }
+
+      function requiredRateForRise(desiredRisePerHr, serumNa) {
+        const rpl = naRisePerLiter3pct(serumNa);
+        if (rpl <= 0) return 0;
+        return (desiredRisePerHr / rpl) * 1000;
+      }
+
+      function getMaxDaily() { return state.selectedStrategy === 'regular' ? 8 : 6; }
+
+      function getD5wThreshold() { return getMaxDaily() + 2; }
+
+      function calculateTargetRate(serumNa, maxDaily, bolusesGiven) {
+        const tbw = getTBW();
+        const weight = getWeight();
+        const bolusTotalRise = bolusEffect3pct(bolusesGiven * 150, serumNa);
+        const postBolusNa = serumNa + bolusTotalRise;
+        const remainingRise = maxDaily - bolusTotalRise;
+        if (remainingRise <= 0) return {
+          rate: 0,
+          risePerHr: 0,
+          total24hRise: bolusTotalRise,
+          postBolusNa,
+          remainingRise,
+          hoursRemaining: 0,
+          bolusTotalRise
+        };
+        const bolusTime = bolusesGiven * 0.33;
+        const hoursRemaining = Math.max(0.5, 24 - bolusTime);
+        const targetRisePerHr = remainingRise / hoursRemaining;
+        const rpl = naRisePerLiter3pct(postBolusNa);
+        const preciseRate = (targetRisePerHr / rpl) * 1000;
+        const maxRate = weight * 1.5;
+        const finalRate = Math.round(Math.min(preciseRate, maxRate));
+        const actualRisePerHr = infusionEffect3pct(finalRate, postBolusNa);
+        return {
+          rate: finalRate,
+          risePerHr: actualRisePerHr,
+          total24hRise: bolusTotalRise + (actualRisePerHr * hoursRemaining),
+          postBolusNa,
+          remainingRise,
+          hoursRemaining,
+          bolusTotalRise
+        };
+      }
+
+      function suggestSteadyRate(serumNa, maxDaily, bolusesGiven) {
+        const bolusTotalRise = bolusEffect3pct(bolusesGiven * 150, serumNa);
+        const postBolusNa = serumNa + bolusTotalRise;
+        const remainingRise = maxDaily - bolusTotalRise;
+        if (remainingRise <= 0) return 0;
+        const targetRisePerHr = remainingRise / 24;
+        const rpl = naRisePerLiter3pct(postBolusNa);
+        const suggestedRate = Math.round((targetRisePerHr / rpl) * 1000);
+        return Math.max(5, Math.min(suggestedRate, Math.round(getWeight() * 1.5)));
+      }
+
+      function calculateDetailedD5WRescue(actualNa, serumNa, maxDaily, tbw, weight) {
+        const maxAllowedNa = serumNa + maxDaily;
+        const excessNa = actualNa - maxAllowedNa;
+        if (excessNa <= 0) return null;
+        const dropPerLiter = actualNa / (tbw + 1);
+        const preciseVolumeMl = (excessNa / dropPerLiter) * 1000;
+        const standardVolumeMl = Math.round(weight * 6);
+        const standardDrop = dropPerLiter * (standardVolumeMl / 1000);
+        const maxSingleBolus = Math.round(weight * 10);
+        const practicalVolumeMl = Math.min(Math.round(preciseVolumeMl), maxSingleBolus);
+        const practicalDrop = dropPerLiter * (practicalVolumeMl / 1000);
+        const practicalNaAfter = actualNa - practicalDrop;
+        const durationHours = 2;
+        const infusionRateMlPerHr = Math.round(practicalVolumeMl / durationHours);
+        const needsMultiple = preciseVolumeMl > maxSingleBolus;
+        const dosesNeeded = needsMultiple ? Math.ceil(preciseVolumeMl / maxSingleBolus) : 1;
+        const totalVolumeAllDoses = Math.round(preciseVolumeMl);
+        const totalDropAllDoses = dropPerLiter * (totalVolumeAllDoses / 1000);
+        return {
+          actualNa,
+          maxAllowedNa,
+          excessNa,
+          dropPerLiter,
+          preciseVolumeMl: Math.round(preciseVolumeMl),
+          standardVolumeMl,
+          standardDrop,
+          practicalVolumeMl,
+          practicalDrop,
+          practicalNaAfter,
+          durationHours,
+          infusionRateMlPerHr,
+          needsMultiple,
+          dosesNeeded,
+          totalVolumeAllDoses,
+          totalDropAllDoses,
+          tbw,
+          weight,
+          timeLabel: ''
+        };
+      }
+
+      // Find the most overcorrected actual Na entry
+      function findWorstOvercorrection() {
+        const serumNa = getSerumNa();
+        const maxDaily = getMaxDaily();
+        const maxAllowedNa = serumNa + maxDaily;
+        let worstEntry = null;
+        let worstExcess = 0;
+        Object.entries(state.actualNaValues).forEach(([time, na]) => {
+          const excess = na - maxAllowedNa;
+          if (excess > worstExcess) {
+            worstExcess = excess;
+            const timeLabels = { 0: 'Start', 0.33: '20min', 1: '1h', 2: '2h', 4: '4h', 6: '6h', 8: '8h', 12: '12h', 16: '16h', 20: '20h', 24: '24h', 30: '30h', 36: '36h', 42: '42h', 48: '48h', 60: '60h', 72: '72h' };
+            worstEntry = { time: parseFloat(time), na, timeLabel: timeLabels[time] || `${time}h` };
+          }
+        });
+        if (worstEntry) {
+          const tbw = getTBW();
+          const weight = getWeight();
+          return calculateDetailedD5WRescue(worstEntry.na, serumNa, maxDaily, tbw, weight);
+        }
+        return null;
+      }
+
+      function renderD5WEndBox() {
+        const rescue = findWorstOvercorrection();
+        const container = getDom('d5wRescueEndSection');
+        if (!container) return;
+        if (!rescue) {
+          container.innerHTML = `
+            <div class="no-rescue-box">
+              ✅ <strong>No overcorrection detected.</strong> All entered actual Na values are within the daily limit of +${getMaxDaily()} mmol/L.<br>
+              <span style="font-size:0.8rem;">D5W rescue calculation will appear here if any actual Na exceeds ${(getSerumNa() + getMaxDaily()).toFixed(0)} mmol/L.</span>
+            </div>`;
+          return;
+        }
+        container.innerHTML = `
+          <div class="d5w-end-box">
+            <h3>🚨 D5W OVERCORRECTION RESCUE — Action Required</h3>
+            <p style="font-size:0.9rem;margin-bottom:0.8rem;color:#c62828;">
+              <strong>Triggered by actual Na of ${rescue.actualNa.toFixed(1)} mmol/L at ${rescue.timeLabel || 'recorded time'}</strong><br>
+              Exceeds max allowed ${rescue.maxAllowedNa.toFixed(0)} mmol/L by <strong>${rescue.excessNa.toFixed(1)} mmol/L</strong>
+            </p>
+            <div class="formula-step">
+              <strong>Step 1 — Na drop per liter of D5W (Adrogue-Madias):</strong><br>
+              ΔNa per 1L D5W = (0 − ${rescue.actualNa.toFixed(1)}) / (${rescue.tbw.toFixed(1)} + 1)<br>
+              <strong>= −${rescue.dropPerLiter.toFixed(2)} mmol/L per liter</strong>
+            </div>
+            <div class="formula-step">
+              <strong>Step 2 — Excess Na to remove:</strong><br>
+              ${rescue.actualNa.toFixed(1)} − ${rescue.maxAllowedNa.toFixed(0)} = <strong>${rescue.excessNa.toFixed(1)} mmol/L</strong>
+            </div>
+            <div class="formula-step">
+              <strong>Step 3 — Precise D5W volume needed:</strong><br>
+              ${rescue.excessNa.toFixed(1)} / ${rescue.dropPerLiter.toFixed(2)} × 1000 = <strong>${rescue.preciseVolumeMl} mL</strong>
+            </div>
+            <div class="formula-step">
+              <strong>Step 4 — Standard weight-based comparison (6 mL/kg):</strong><br>
+              6 mL/kg × ${rescue.weight} kg = ${rescue.standardVolumeMl} mL → drop ~${rescue.standardDrop.toFixed(1)} mmol/L
+            </div>
+            <div class="formula-step" style="background:#fff8e1;border-left-color:#e67700;font-size:0.85rem;">
+              <strong>▶ STEP 5 — PRESCRIPTION ORDER:</strong><br>
+              <strong>Medication:</strong> D5W (5% Dextrose in Water) IV<br>
+              <strong>Volume:</strong> <span style="font-size:1.1rem;font-weight:700;color:#c62828;">${rescue.practicalVolumeMl} mL</span><br>
+              <strong>Duration:</strong> Over <strong>${rescue.durationHours} hours</strong><br>
+              <strong>Rate:</strong> <span style="font-size:1.2rem;font-weight:700;color:#c62828;">${rescue.infusionRateMlPerHr} mL/hr</span><br>
+              <strong>Expected Na after:</strong> ~${rescue.practicalNaAfter.toFixed(1)} mmol/L (drop of ${rescue.practicalDrop.toFixed(1)} mmol/L)<br>
+              ${rescue.needsMultiple ? `<strong>⚠️ Multiple doses required:</strong> ${rescue.dosesNeeded} doses of ${rescue.practicalVolumeMl} mL each<br><strong>Total volume:</strong> ${rescue.totalVolumeAllDoses} mL over ${rescue.dosesNeeded * rescue.durationHours} hours<br><strong>Total expected drop:</strong> ${rescue.totalDropAllDoses.toFixed(1)} mmol/L` : '✓ Single dose sufficient'}
+            </div>
+            <div class="formula-step">
+              <strong>Step 6 — Adjunctive orders:</strong><br>
+              • DDAVP (desmopressin) 1-2 mcg IV/SC q6-8h<br>
+              • STOP all 3% saline and hypertonic fluids immediately<br>
+              • Recheck serum Na q2h during and after D5W infusion<br>
+              • If Na still >${rescue.maxAllowedNa.toFixed(0)} after ${rescue.durationHours}h: repeat D5W dose<br>
+              • Resume 3% saline only when Na ≤ ${rescue.maxAllowedNa.toFixed(0)} mmol/L
+            </div>
+          </div>`;
+      }
+
+      function generateIdealCurve(serumNa, maxDaily, bolusesGiven) {
+        const points = [];
+        const rapidTarget = maxDaily >= 8 ? 5 : 4;
+        const bolusTotalRise = bolusEffect3pct(bolusesGiven * 150, serumNa);
+        const postBolusNa = serumNa + bolusTotalRise;
+        const timePoints = [0, 0.33, 0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 12, 16, 20, 24, 30, 36, 42, 48, 60, 72];
+        timePoints.forEach(h => {
+          let targetNa;
+          if (h === 0) {
+            targetNa = postBolusNa;
+          } else if (h <= 2) {
+            const remainingRapid = Math.max(0, rapidTarget - bolusTotalRise);
+            targetNa = postBolusNa + (h / 2) * remainingRapid;
+            targetNa = Math.max(postBolusNa, targetNa);
+          } else if (h <= 24) {
+            const frac = (h - 2) / 22;
+            const alreadyRisen = Math.min(bolusTotalRise, rapidTarget);
+            const remaining = maxDaily - alreadyRisen;
+            targetNa = serumNa + alreadyRisen + frac * Math.max(0, remaining);
+          } else if (h <= 48) {
+            targetNa = serumNa + maxDaily + ((h - 24) / 24) * 2;
+          } else {
+            targetNa = serumNa + maxDaily + 2 + ((h - 48) / 24) * 2;
+          }
+          points.push({ time: h, na: Math.min(145, targetNa) });
+        });
+        return points;
+      }
+
+      function generateSerialData(serumNa, maxDaily, tbw, weight, mode, targetCalc) {
+        const timePointsHours = [0, 0.33, 1, 2, 4, 6, 8, 12, 16, 20, 24, 30, 36, 42, 48, 60, 72];
+        const idealCurve = generateIdealCurve(serumNa, maxDaily, state.bolusesGiven);
+        const steadyRate = parseInt(getDom('steadyInfusionRate').value) || suggestSteadyRate(serumNa, maxDaily, state.bolusesGiven);
+        const startingNa = targetCalc.postBolusNa;
+        const predictiveRate = mode === 'bolus' ? targetCalc.rate : steadyRate;
+        let rows = [];
+        let currentNa = startingNa;
+        for (let i = 0; i < timePointsHours.length; i++) {
+          const targetHour = timePointsHours[i];
+          const prevHour = i > 0 ? timePointsHours[i - 1] : 0;
+          const deltaHours = targetHour - prevHour;
+          const idealPoint = idealCurve.find(p => Math.abs(p.time - targetHour) < 0.01);
+          const idealNa = idealPoint ? idealPoint.na : startingNa;
+          let predictedNa = currentNa;
+          let action = '';
+          let rowClass = 'row-ok';
+          let ivRate = 0;
+          let ivDirection = '';
+          const actualAtThisTime = state.actualNaValues[targetHour];
+          if (targetHour === 0) {
+            action = state.bolusesGiven > 0 ?
+              `Post-bolus baseline · ${state.bolusesGiven} bolus(es) (${state.bolusesGiven * 150}mL) · Na ${startingNa.toFixed(1)}` :
+              `Baseline · No bolus · ${state.selectedStrategy === 'regular' ? 'Regular ≤+8' : 'Conservative ≤+6'}/24h`;
+            rowClass = state.bolusesGiven > 0 ? 'row-bolus-done' : 'row-ok';
+            predictedNa = startingNa;
+            ivDirection = '—';
+          } else {
+            const riseFromStart = predictedNa - serumNa;
+            if (actualAtThisTime !== undefined && actualAtThisTime !== null) {
+              predictedNa = actualAtThisTime;
+              const deviationFromIdeal = actualAtThisTime - idealNa;
+              if (actualAtThisTime > serumNa + getD5wThreshold() && targetHour <= 24) {
+                const rescue = calculateDetailedD5WRescue(actualAtThisTime, serumNa, maxDaily, tbw, weight);
+                action = rescue ?
+                  `🚨 D5W <strong>${rescue.practicalVolumeMl}mL</strong> over ${rescue.durationHours}h @ ${rescue.infusionRateMlPerHr}mL/hr → drop ~${rescue.practicalDrop.toFixed(1)} · DDAVP` :
+                  `🚨 OVERCORRECTION · D5W + DDAVP`;
+                rowClass = 'row-d5w';
+                ivDirection = 'D5W rescue';
+              } else if (actualAtThisTime > idealNa + 2 && targetHour <= 24) {
+                action = `⚠️ Over target · Hold · Monitor`;
+                rowClass = 'row-rescue';
+                ivDirection = 'HOLD';
+              } else if (deviationFromIdeal < -1 && targetHour <= 24) {
+                const catchupNeeded = idealNa - actualAtThisTime;
+                const hrsToCheck = Math.min(4, 24 - targetHour);
+                const calcRate = Math.round(requiredRateForRise(catchupNeeded / hrsToCheck, actualAtThisTime));
+                const clamped = Math.round(Math.min(calcRate, weight * 1.5));
+                action = `⚠️ Under by ${Math.abs(deviationFromIdeal).toFixed(1)} · 3% @ <strong>${clamped} mL/hr</strong>`;
+                rowClass = 'row-warning';
+                ivRate = clamped;
+                ivDirection = `Run at ${clamped} mL/hr`;
+              } else {
+                predictedNa = currentNa + infusionEffect3pct(predictiveRate, currentNa) * deltaHours;
+                action = `✓ On track · 3% @ ${predictiveRate} mL/hr`;
+                ivRate = predictiveRate;
+                ivDirection = `Continue at ${predictiveRate} mL/hr`;
+              }
+            } else if (riseFromStart >= maxDaily + 2 && targetHour <= 24) {
+              const rescue = calculateDetailedD5WRescue(predictedNa, serumNa, maxDaily, tbw, weight);
+              action = rescue ?
+                `🚨 OVER LIMIT · D5W <strong>${rescue.practicalVolumeMl}mL</strong> over ${rescue.durationHours}h @ ${rescue.infusionRateMlPerHr}mL/hr + DDAVP` :
+                `🚨 OVER LIMIT · D5W + DDAVP`;
+              rowClass = 'row-d5w';
+              ivDirection = 'D5W rescue';
+            } else if (riseFromStart >= maxDaily && targetHour <= 24) {
+              action = `🛑 Daily limit (+${maxDaily}) · Hold`;
+              rowClass = 'row-rescue';
+              ivDirection = 'HOLD';
+            } else {
+              predictedNa = currentNa + infusionEffect3pct(predictiveRate, currentNa) * deltaHours;
+              action = mode === 'bolus' ? `💧 Maintenance 3% @ ${predictiveRate} mL/hr` : `💧 Steady 3% @ ${predictiveRate} mL/hr`;
+              ivRate = predictiveRate;
+              ivDirection = `Continue at ${predictiveRate} mL/hr`;
+            }
+          }
+          predictedNa = Math.max(95, Math.min(145, predictedNa));
+          const idealDeviation = predictedNa - idealNa;
+          let deviationClass = 'deviation-ok';
+          if (idealDeviation < -1) deviationClass = 'deviation-negative';
+          else if (idealDeviation > 1) deviationClass = 'deviation-positive';
+          rows.push({
+            time: targetHour,
+            timeLabel: targetHour === 0 ? '0 (Start)' : targetHour < 1 ? `${Math.round(targetHour * 60)}min` : `${targetHour}h`,
+            predictedNa,
+            idealNa,
+            rise: predictedNa - serumNa,
+            idealDeviation,
+            deviationClass,
+            action,
+            rowClass,
+            ivRate,
+            ivDirection,
+            actualNa: actualAtThisTime !== undefined ? actualAtThisTime : null
+          });
+          currentNa = (actualAtThisTime !== undefined && actualAtThisTime !== null) ? actualAtThisTime : predictedNa;
+        }
+        return rows;
+      }
+
+      function renderSerialTableHTML(rows, maxDaily, targetCalc, mode) {
+        const predictiveRate = mode === 'bolus' ? targetCalc.rate : (parseInt(getDom('steadyInfusionRate').value) || suggestSteadyRate(getSerumNa(), maxDaily, state.bolusesGiven));
+        let html = `<div class="step" style="margin-top:1rem;">
+          <div class="step-title">📋 Serial Na monitoring · <span class="strategy-indicator ${state.selectedStrategy}">${state.selectedStrategy === 'regular' ? 'REGULAR ≤+8' : 'CONSERVATIVE ≤+6'}</span> · <span class="dose-badge bolus-count">${state.bolusesGiven} bolus(es)</span></div>
+          <p style="font-size:0.78rem;margin-bottom:0.4rem;color:#4a6272;">
+            Post-bolus Na: ${targetCalc.postBolusNa.toFixed(1)} · Rate: ${predictiveRate} mL/hr · D5W: >+${getD5wThreshold()} · <strong>Enter actual Na values below</strong>
+          </p>
+          <div class="serial-table-container"><table class="serial-table">
+            <thead><tr><th>Time</th><th>Ideal Na⁺</th><th>Predicted</th><th>Actual Na⁺</th><th>Δ Ideal</th><th>IV Rate</th><th>Action</th></tr></thead><tbody>`;
+        rows.forEach(row => {
+          const av = row.actualNa !== null ? row.actualNa : '';
+          const dd = row.idealDeviation !== 0 ? (row.idealDeviation > 0 ? `+${row.idealDeviation.toFixed(1)}` : row.idealDeviation.toFixed(1)) : '0.0';
+          html += `<tr class="${row.rowClass}"><td><strong>${row.timeLabel}</strong></td><td style="color:#1e7b4c;font-weight:600;">${row.idealNa.toFixed(1)}</td><td><strong>${row.predictedNa.toFixed(1)}</strong></td><td><input type="number" class="actual-na-input" data-time="${row.time}" value="${av}" min="95" max="145" step="0.1" placeholder="Enter" onchange="app.updateActualNa(this)" onfocus="this.select()"></td><td class="${row.deviationClass}">${dd}</td><td>${row.ivRate > 0 ? row.ivRate + ' mL/hr' : (row.time > 0 && row.rowClass.includes('d5w') ? 'D5W' : (row.time > 0 ? '0' : '—'))}</td><td class="action-cell">${row.action}</td></tr>`;
+        });
+        html += `</tbody></table></div></div>`;
+        return html;
+      }
+
+      function drawNaGraph(rows, idealCurve, serumNa, maxDaily, targetCalc, mode) {
+        const canvas = getDom('naGraph');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const w = Math.min(950, rect.width - 30);
+        const h = 380;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+        ctx.scale(dpr, dpr);
+        const pad = { top: 25, right: 50, bottom: 45, left: 55 };
+        const pw = w - pad.left - pad.right;
+        const ph = h - pad.top - pad.bottom;
+        const yMin = 95,
+          yMax = 145,
+          xMax = 72;
+
+        function xp(t) { return pad.left + (t / xMax) * pw; }
+
+        function yp(na) { return pad.top + ph - ((na - yMin) / (yMax - yMin)) * ph; }
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#fafbfd';
+        ctx.fillRect(0, 0, w, h);
+        const d5wThresh = getD5wThreshold();
+        const predictiveRate = mode === 'bolus' ? targetCalc.rate : (parseInt(getDom('steadyInfusionRate').value) || suggestSteadyRate(serumNa, maxDaily, state.bolusesGiven));
+        ctx.fillStyle = 'rgba(255,111,0,0.08)';
+        ctx.fillRect(pad.left, yp(serumNa + d5wThresh), pw, yp(yMin) - yp(serumNa + d5wThresh));
+        ctx.fillStyle = 'rgba(201,42,42,0.05)';
+        ctx.fillRect(pad.left, yp(serumNa + maxDaily), pw, yp(serumNa + d5wThresh) - yp(serumNa + maxDaily));
+        ctx.strokeStyle = '#e9eff4';
+        ctx.lineWidth = 0.4;
+        for (let na = 95; na <= 145; na += 5) { ctx.beginPath();
+          ctx.moveTo(pad.left, yp(na));
+          ctx.lineTo(pad.left + pw, yp(na));
+          ctx.stroke(); }
+        for (let t = 0; t <= 72; t += 6) { ctx.beginPath();
+          ctx.moveTo(xp(t), pad.top);
+          ctx.lineTo(xp(t), pad.top + ph);
+          ctx.stroke(); }
+        ctx.fillStyle = '#4a6272';
+        ctx.font = '9px "Segoe UI",sans-serif';
+        ctx.textAlign = 'right';
+        for (let na = 95; na <= 145; na += 5) ctx.fillText(na, pad.left - 6, yp(na) + 3);
+        ctx.textAlign = 'center';
+        for (let t = 0; t <= 72; t += 6) ctx.fillText(`${t}h`, xp(t), pad.top + ph + 15);
+        ctx.fillText('Time (hours)', pad.left + pw / 2, pad.top + ph + 30);
+        ctx.save();
+        ctx.translate(12, pad.top + ph / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText('Serum Na⁺ (mmol/L)', 0, 0);
+        ctx.restore();
+        ctx.setLineDash([5, 3]);
+        ctx.strokeStyle = '#c92a2a';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yp(serumNa + maxDaily));
+        ctx.lineTo(pad.left + pw, yp(serumNa + maxDaily));
+        ctx.stroke();
+        ctx.fillStyle = '#c92a2a';
+        ctx.setLineDash([]);
+        ctx.fillText(`Limit +${maxDaily}`, pad.left + pw - 100, yp(serumNa + maxDaily) - 5);
+        ctx.setLineDash([2, 4]);
+        ctx.strokeStyle = '#ff6f00';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yp(serumNa + d5wThresh));
+        ctx.lineTo(pad.left + pw, yp(serumNa + d5wThresh));
+        ctx.stroke();
+        ctx.fillStyle = '#ff6f00';
+        ctx.setLineDash([]);
+        ctx.fillText(`D5W +${d5wThresh}`, pad.left + pw - 90, yp(serumNa + d5wThresh) - 5);
+        ctx.setLineDash([2, 3]);
+        ctx.strokeStyle = '#666';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, yp(serumNa));
+        ctx.lineTo(pad.left + pw, yp(serumNa));
+        ctx.stroke();
+        ctx.fillStyle = '#666';
+        ctx.setLineDash([]);
+        ctx.fillText(`Baseline ${serumNa}`, pad.left + 4, yp(serumNa) - 4);
+        if (state.bolusesGiven > 0) {
+          ctx.fillStyle = '#e67700';
+          ctx.beginPath();
+          ctx.arc(xp(0), yp(targetCalc.postBolusNa), 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'white';
+          ctx.beginPath();
+          ctx.arc(xp(0), yp(targetCalc.postBolusNa), 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#e67700';
+          ctx.font = 'bold 9px "Segoe UI",sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`Post-bolus: ${targetCalc.postBolusNa.toFixed(0)}`, xp(0) + 8, yp(targetCalc.postBolusNa) - 5);
+        }
+        ctx.setLineDash([8, 4]);
+        ctx.strokeStyle = '#1e7b4c';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        idealCurve.forEach((p, i) => { if (i === 0) ctx.moveTo(xp(p.time), yp(p.na));
+          else ctx.lineTo(xp(p.time), yp(p.na)); });
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#0b2b4e';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        rows.forEach((r, i) => { if (i === 0) ctx.moveTo(xp(r.time), yp(r.predictedNa));
+          else ctx.lineTo(xp(r.time), yp(r.predictedNa)); });
+        ctx.stroke();
+        const ae = Object.entries(state.actualNaValues).filter(([t]) => parseFloat(t) > 0);
+        if (ae.length > 0) {
+          ctx.strokeStyle = '#6a1b9a';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([3, 4]);
+          ctx.beginPath();
+          let fa = true;
+          ae.sort((a, b) => parseFloat(a[0]) - parseFloat(b[0])).forEach(([t, v]) => { if (fa) { ctx.moveTo(xp(parseFloat(t)), yp(v));
+              fa = false; } else ctx.lineTo(xp(parseFloat(t)), yp(v)); });
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ae.forEach(([t, v]) => { ctx.fillStyle = '#6a1b9a';
+            ctx.beginPath();
+            ctx.arc(xp(parseFloat(t)), yp(v), 5.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'white';
+            ctx.beginPath();
+            ctx.arc(xp(parseFloat(t)), yp(v), 3, 0, Math.PI * 2);
+            ctx.fill(); });
+        }
+        getDom('graphStrategyLabel').textContent = `${state.selectedStrategy === 'regular' ? 'REGULAR (≤+8)' : 'CONSERVATIVE (≤+6)'}`;
+        getDom('graphBolusLabel').textContent = `Rate: ${predictiveRate} mL/hr`;
+        getDom('graphLegend').innerHTML = `<span style="color:#1e7b4c;">—— Ideal</span> <span style="color:#0b2b4e;">— Predicted</span> <span style="color:#6a1b9a;">-- Actual</span> <span style="color:#c92a2a;">--- Limit</span> <span style="color:#ff6f00;">···· D5W</span>`;
+      }
+
+      function renderRiskButtons() {
+        const container = getDom('odsRiskContainer');
+        if (!container) return;
+        container.innerHTML = '';
+        ODS_RISK_FACTORS.forEach(f => {
+          const b = document.createElement('button');
+          b.className = 'risk-btn';
+          b.type = 'button';
+          if (state.selectedRisks.has(f)) b.classList.add('selected');
+          b.innerHTML = `${state.selectedRisks.has(f) ? '✓' : '+'} ${f}`;
+          b.addEventListener('click', () => { if (state.selectedRisks.has(f)) state.selectedRisks.delete(f);
+            else state.selectedRisks.add(f);
+            renderRiskButtons();
+            updateRiskDisplay(); });
+          container.appendChild(b);
+        });
+      }
+
+      function updateRiskDisplay() {
+        getDom('riskCount').textContent = state.selectedRisks.size;
+        const timing = getRadioValue('timing') || 'chronic';
+        const shouldBe = state.selectedRisks.size > 0 || timing === 'chronic' || timing === 'unknown';
+        const note = getDom('autoStrategyNote');
+        if (shouldBe && state.selectedStrategy === 'regular') note.innerHTML = '<span style="color:#c62828;">⚠️ Risk factors! Switch to Conservative?</span>';
+        else if (!shouldBe && state.selectedStrategy === 'conservative') note.innerHTML = '<span style="color:#e67700;">💡 No risk factors. Regular may be ok.</span>';
+        else note.innerHTML = shouldBe ? '<span style="color:#1e7b4c;">✓ Conservative matches risk.</span>' : '<span style="color:#1e7b4c;">✓ Regular matches risk.</span>';
+      }
+
+      function updateBolusSummary() {
+        const serumNa = getSerumNa();
+        const totalMl = state.bolusesGiven * 150;
+        const totalRise = bolusEffect3pct(totalMl, serumNa);
+        getDom('bolusSummary').textContent = `Total 3% given: ${totalMl} mL · Expected Na rise from boluses: +${totalRise.toFixed(1)} mmol/L`;
+      }
+
+      function updateTBWDisplay() {
+        getDom('tbwDisplay').textContent = `TBW: ${getTBW().toFixed(1)} L (Watson · ${getDom('patientSex').value} · ${getDom('patientAge').value || 65}yr)`;
+      }
+
+      function updateSteadyRateSuggestion() {
+        const serumNa = getSerumNa();
+        const maxDaily = getMaxDaily();
+        const suggested = suggestSteadyRate(serumNa, maxDaily, state.bolusesGiven);
+        const el = getDom('steadyRateSuggestion');
+        if (el) {
+          const bolusTotalRise = bolusEffect3pct(state.bolusesGiven * 150, serumNa);
+          const postBolusNa = serumNa + bolusTotalRise;
+          const predRise = infusionEffect3pct(suggested, postBolusNa) * 24;
+          const totalRise = bolusTotalRise + predRise;
+          el.innerHTML = `💡 Suggested: <strong>${suggested} mL/hr</strong> to reach +${maxDaily} in 24h (target Na: ~${(serumNa + maxDaily).toFixed(0)}, predicted: ~${(serumNa + totalRise).toFixed(0)})`;
+        }
+      }
+
+      function generateProtocol() {
+        const maxDaily = getMaxDaily();
+        const serumNa = getSerumNa();
+        const serumK = parseFloat(getDom('serumK').value) || 3.2;
+        const tbw = getTBW();
+        const weight = getWeight();
+        const age = parseFloat(getDom('patientAge').value) || 65;
+        const sex = getDom('patientSex').value;
+        const steadyRate = parseInt(getDom('steadyInfusionRate').value) || suggestSteadyRate(serumNa, maxDaily, state.bolusesGiven);
+        const targetCalc = calculateTargetRate(serumNa, maxDaily, state.bolusesGiven);
+        const idealCurve = generateIdealCurve(serumNa, maxDaily, state.bolusesGiven);
+        const d5wThresh = getD5wThreshold();
+        updateRiskDisplay();
+        updateBolusSummary();
+        updateSteadyRateSuggestion();
+        let html = '';
+        html += `<div class="${state.selectedStrategy === 'conservative' ? 'alert-high' : 'alert-info'}" style="font-size:0.9rem;">
+          <strong>STRATEGY: <span class="strategy-indicator ${state.selectedStrategy}">${state.selectedStrategy === 'regular' ? 'REGULAR ≤+8' : 'CONSERVATIVE ≤+6'} mmol/L/24h</span></strong>
+          · D5W rescue: >+${d5wThresh} · ${state.bolusesGiven > 0 ? `<span class="dose-badge bolus-count">${state.bolusesGiven} bolus(es) · Post-bolus Na: ${targetCalc.postBolusNa.toFixed(1)}</span>` : 'No bolus'}
+        </div>`;
+        const specialPop = getRadioValue('specialPop') || 'adult';
+        if (specialPop === 'pregnant') html += '<div class="special-pop">🤰 Pregnancy: Target Na 130-135. Consult OB.</div>';
+        else if (specialPop === 'pediatric') html += '<div class="special-pop">👶 Pediatric: Consult peds nephrology.</div>';
+        if (serumK < 3.5) html += `<div class="alert-warning">🔴 Hypokalemia (K⁺ ${serumK}): Correct simultaneously.</div>`;
+        if (state.bolusesGiven > 0) {
+          html += `<div class="alert-warning"><strong>⚡ ${state.bolusesGiven} BOLUS(ES) GIVEN:</strong> ${state.bolusesGiven * 150}mL total 3% · Na rise: +${targetCalc.bolusTotalRise.toFixed(1)} → Post-bolus Na: ${targetCalc.postBolusNa.toFixed(1)}<br>
+            <span style="font-size:0.82rem;">Remaining allowed rise: ${targetCalc.remainingRise.toFixed(1)} mmol/L over ~${targetCalc.hoursRemaining.toFixed(1)}h</span></div>`;
+        }
+        if (state.currentMode === 'bolus') {
+          html += `<div class="protocol-steps">
+            <div class="step">
+              <div class="step-title"><span class="dose-badge ${state.bolusesGiven > 0 ? 'bolus-count' : ''}">${state.bolusesGiven > 0 ? `⚡ ${state.bolusesGiven} BOLUS(ES) DONE` : '💧 NO BOLUS'}</span></div>
+              <p>Maintenance rate: <span class="rate-highlight">${targetCalc.rate} mL/hr</span> · Expected 24h Na: ${(serumNa + targetCalc.total24hRise).toFixed(1)}</p>
+            </div>
+          </div>`;
+        } else {
+          html += `<div class="protocol-steps">
+            <div class="step">
+              <div class="step-title"><span class="dose-badge">💧 STEADY</span> · Rate: ${steadyRate} mL/hr</div>
+              <p>Projected 24h Na: ${(serumNa + bolusEffect3pct(state.bolusesGiven * 150, serumNa) + infusionEffect3pct(steadyRate, targetCalc.postBolusNa) * 24).toFixed(1)}</p>
+            </div>
+          </div>`;
+        }
+        const serialRows = generateSerialData(serumNa, maxDaily, tbw, weight, state.currentMode, targetCalc);
+        html += renderSerialTableHTML(serialRows, maxDaily, targetCalc, state.currentMode);
+        html += `<div style="margin-top:0.8rem;font-size:0.82rem;background:#f4f9ff;padding:0.5rem 0.8rem;border-radius:0.7rem;">${age}yr ${sex} · ${weight}kg · TBW ${tbw.toFixed(1)}L · Na⁺ ${serumNa}</div>`;
+        getDom('protocolOutput').innerHTML = html;
+        // Render D5W rescue at the END
+        renderD5WEndBox();
+        getDom('graphContainer').style.display = 'block';
+        setTimeout(() => drawNaGraph(serialRows, idealCurve, serumNa, maxDaily, targetCalc, state.currentMode), 150);
+      }
+
+      function selectStrategy(s) {
+        state.selectedStrategy = s;
+        getDom('strategyRegular').classList.toggle('selected', s === 'regular');
+        getDom('strategyConservative').classList.toggle('selected', s === 'conservative');
+        updateRiskDisplay();
+        updateSteadyRateSuggestion();
+        generateProtocol();
+      }
+
+      function setBolusesGiven(n) {
+        state.bolusesGiven = n;
+        document.querySelectorAll('.bolus-option').forEach(b => b.classList.remove('selected'));
+        if (n === 0) getDom('bolusNone').classList.add('selected');
+        else if (n === 1) getDom('bolusOne').classList.add('selected');
+        else if (n === 2) getDom('bolusTwo').classList.add('selected');
+        else getDom('bolusThree').classList.add('selected');
+        updateBolusSummary();
+        updateSteadyRateSuggestion();
+        generateProtocol();
+      }
+
+      function switchMode(mode) {
+        state.currentMode = mode;
+        state.actualNaValues = {};
+        getDom('tabBolusMode').classList.toggle('active', mode === 'bolus');
+        getDom('tabSteadyMode').classList.toggle('active', mode === 'steady');
+        getDom('steadyRateInput').style.display = mode === 'steady' ? 'block' : 'none';
+        if (mode === 'steady') {
+          getDom('steadyInfusionRate').value = suggestSteadyRate(getSerumNa(), getMaxDaily(), state.bolusesGiven);
+        }
+        updateSteadyRateSuggestion();
+        generateProtocol();
+      }
+
+      function updateActualNa(el) {
+        const tp = parseFloat(el.dataset.time);
+        const v = parseFloat(el.value);
+        if (!isNaN(v) && v >= 95 && v <= 145) state.actualNaValues[tp] = v;
+        else if (el.value === '') delete state.actualNaValues[tp];
+        generateProtocol();
+      }
+
+      window.app = { selectStrategy, setBolusesGiven, switchMode, updateActualNa };
+
+      getDom('generateProtocolBtn').addEventListener('click', generateProtocol);
+      ['patientAge', 'patientSex', 'patientWeight', 'patientHeight'].forEach(id => {
+        getDom(id).addEventListener('input', updateTBWDisplay);
+        getDom(id).addEventListener('change', updateTBWDisplay);
+      });
+      getDom('serumK').addEventListener('change', () => {
+        const k = parseFloat(getDom('serumK').value);
+        if (!isNaN(k) && k < 3.5 && !state.selectedRisks.has("Hypokalemia (<3.5 mmol/L)")) {
+          state.selectedRisks.add("Hypokalemia (<3.5 mmol/L)");
+          renderRiskButtons();
+          updateRiskDisplay();
+        }
+        updateTBWDisplay();
+      });
+      getDom('serumNa').addEventListener('change', () => {
+        const na = parseFloat(getDom('serumNa').value);
+        if (!isNaN(na) && na <= 105 && !state.selectedRisks.has("Serum Na ≤105 mmol/L")) {
+          state.selectedRisks.add("Serum Na ≤105 mmol/L");
+          renderRiskButtons();
+          updateRiskDisplay();
+        }
+        updateTBWDisplay();
+        updateBolusSummary();
+        updateSteadyRateSuggestion();
+      });
+      getDom('serumNa').addEventListener('input', () => { updateBolusSummary();
+        updateSteadyRateSuggestion(); });
+      getDom('steadyInfusionRate').addEventListener('change', generateProtocol);
+      getDom('steadyInfusionRate').addEventListener('input', updateSteadyRateSuggestion);
+      document.querySelectorAll('input[name="timing"]').forEach(r => r.addEventListener('change', updateRiskDisplay));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.tagName === 'INPUT' && !e.target.classList.contains('actual-na-input')) {
+          e.preventDefault();
+          generateProtocol();
+        }
+      });
+      window.addEventListener('resize', () => { if (getDom('graphContainer').style.display !== 'none') generateProtocol(); });
+
+      ["Hypokalemia (<3.5 mmol/L)", "Age >65 years", "Thiazide diuretic use", "Chronic kidney disease (CKD)"].forEach(f => state.selectedRisks.add(f));
+      renderRiskButtons();
+      updateRiskDisplay();
+      updateTBWDisplay();
+      updateBolusSummary();
+      window.addEventListener('DOMContentLoaded', () => { updateTBWDisplay();
+        updateSteadyRateSuggestion();
+        generateProtocol(); });
+    })();
+  </script>
+</body>
+</html>
